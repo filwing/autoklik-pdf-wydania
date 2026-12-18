@@ -1,0 +1,17 @@
+name: Kopiuj wydanie
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  kopiuj:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz assety
+        run: |
+          mkdir -p assety && cd assety
+          for f in RELEASES releases.win.json AutoKlikPdf-2.9.9-full.nupkg AutoKlikPdf-win-Portable.zip AutoKlikPdf-win-Setup.exe; do curl -fsSL -O "https://github.com/filwing/autoklik-pdf/releases/download/v2.9.9/$f"; done
+          ls -la
+      - name: Utworz wydanie
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create v2.9.9 assety/* --repo filwing/autoklik-pdf-wydania --title v2.9.9 --notes "Wydanie AutoKlik PDF v2.9.9"
